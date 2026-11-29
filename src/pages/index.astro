@@ -13,7 +13,7 @@ import { websiteSchema, softwareSchema, personSchema } from '../lib/schema';
     <div class="hero__copy">
       <span class="micro">Open source · Apache 2.0</span>
       <h1>{site.description}</h1>
-      <p class="lead">Independent dbt and Python projects, stitched into one graph — the platform infers it, so you never wire it up. Every release is proven in a schema clone before it becomes production. When one is rejected, a remediation agent opens a pull request with the fix for a human to review. An LLM chat inspects and acts on your pipelines and schedules in plain language.</p>
+      <p class="lead">Independent dbt and Python projects, stitched into one graph — the platform infers it, so you never wire it up. Every release is proven in a schema clone before it becomes production. When one is rejected, a remediation agent opens a pull request with the fix for a human to review. An LLM chat inspects and acts on your projects, runs and schedules in plain language.</p>
       <SubscribeForm />
     </div>
     <div class="card quick">
@@ -52,9 +52,9 @@ import { websiteSchema, softwareSchema, personSchema } from '../lib/schema';
       <h2>What a release process gives your data.</h2>
     </div>
     <ul class="delivers">
-      <li><strong>No hand-written DAGs.</strong> Dependencies come from your SQL and Python contracts.</li>
+      <li><strong>No hand-written dependency graph.</strong> Dependencies come from your SQL and your Python data contracts.</li>
       <li><strong>One graph across projects.</strong> dbt and Python stitched together, edges crossing both ways.</li>
-      <li><strong>Blue/green for data.</strong> Every release runs in a schema clone against its full lineage.</li>
+      <li><strong>A release check for data.</strong> Every candidate release runs in a schema clone, with everything downstream of it.</li>
       <li><strong>Production never runs a broken graph.</strong> A rejected release leaves the last good version live.</li>
       <li><strong>Breakage lands on the author,</strong> even when the damage is in another team's model.</li>
       <li><strong>Agentic remediation.</strong> A fixable rejection gets a diff and, with a GitHub App, a pull request.</li>
@@ -69,11 +69,11 @@ import { websiteSchema, softwareSchema, personSchema } from '../lib/schema';
     <div class="cards3">
       <div class="card"><h3>Several teams, separate projects</h3><p>Projects read each other's tables. A change should be checked across that boundary before it ships.</p></div>
       <div class="card"><h3>A fix before the deploy</h3><p>An agent proposes the fix before the change is deployed, not after the nightly run fails.</p></div>
-      <div class="card"><h3>Ask in plain language</h3><p>An LLM chat in the UI inspects your pipelines and schedules and, with your confirmation, acts on them.</p></div>
+      <div class="card"><h3>Ask in plain language</h3><p>An LLM chat in the UI inspects your projects, runs and schedules and, with your confirmation, acts on them.</p></div>
     </div>
   </section>
 
   <InfoStrip variant="info" class="status">
-    <span>Beta. dbt, Python, and CSV nodes on one contract. Postgres and Trino today. Snowflake and BigQuery on the <a href="/docs/roadmap/">roadmap</a>.</span>
+    <span>Beta. dbt, Python, and CSV nodes, each with a data contract. Postgres and Trino today. Snowflake and BigQuery on the <a href="/docs/roadmap/">roadmap</a>.</span>
   </InfoStrip>
 </Base>
