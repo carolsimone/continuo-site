@@ -127,7 +127,7 @@ Each ends **promoted**, and there's the first win: there is no `03:00` for finan
 | continuo-core | first release: bootstraps an empty production | ✅ promoted |
 | continuo-finance | reads core's `revenue_per_user`; its release check passes across the topology, then it promotes | ✅ promoted |
 
-Then start a manual run of the `daily` schedule from the UI (▶ on its card) so the tables are built. (The [platform guide](/docs/instantiate-continuo) covers logging in.) One run, both projects, in one topology: core's nodes and finance's in their own lanes, with the cross-project edges continuo sequenced on.
+Then start a manual run of the `daily` schedule from the UI (**Start run** on its card) so the tables are built. (The [platform guide](/docs/instantiate-continuo) covers logging in.) One run, both projects, in one topology: core's nodes and finance's in their own lanes, with the cross-project edges continuo sequenced on.
 
 ![continuo's run view: the daily schedule at 13/13 nodes succeeded, core 5/5 and finance 8/8 in separate swim lanes, dependency edges crossing between them](/blog/airflow-to-continuo/continuo-run-swimlanes.png)
 
@@ -154,9 +154,7 @@ Airflow found the break at 03:00, in production, in finance's data. continuo fou
 
 A rejected release tells you something broke. continuo can also try to fix it. When the release is rejected, continuo's **Agentic Remediation** classifies the failure, reads the *changed* model's source from the release it compiled, and asks an LLM for a repair, then runs a **real release check** to prove the fix works before showing it to you. It never writes to your repo: the output is a diff you review and a pull request you choose to open. 🤖
 
-For this break, it edited core's `revenue_per_user` and kept both column names: the new `net_revenue_eur` and `revenue_eur` back as an alias, so finance's `ltv_per_user` reads again without finance changing a line. Its release check passed on a live dbt run, confidence **high**, one click from a PR:
-
-![continuo's remediation proposal: status proposed, confidence high, verification passed; the agent adds revenue_eur back as an alias in core's revenue_per_user so finance reads again, with a Create PR button](/blog/airflow-to-continuo/continuo-remediation-proposal.png)
+For this break, it edited core's `revenue_per_user` and kept both column names: the new `net_revenue_eur` and `revenue_eur` back as an alias, so finance's `ltv_per_user` reads again without finance changing a line. Its release check passed on a live dbt run, confidence **high**, one click from a PR.
 
 The fix lands in the project that changed, core, because the downstream model in finance *can't* change in this release: its own fix could never ship ahead of the change that broke it. This step needs one credential the rest of the demo doesn't: an LLM key to write the fix. The **[platform guide](/docs/run-projects-in-continuo)** shows where it goes, plus the GitHub App that turns *Create PR* into a real pull request against your repository.
 
