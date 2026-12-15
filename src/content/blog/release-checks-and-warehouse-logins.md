@@ -1,122 +1,120 @@
 ---
 title: "Release checks that respect each team's warehouse login"
-description: "When every dbt project signs in with its own warehouse login, a release check has to build each table as its owner, copy only what it reads, and never leave a seed's rows where other teams can see them. Here is how continuo's release check does that now, and the release that made us rebuild it."
+description: "When every dbt team signs in to the warehouse with its own login, a release check must not need more rights than the team has. Here is what broke when we gave each team its own login, and how continuo's release check works now."
 date: 2026-12-15
 draft: true
 ---
-A release check is continuo's promise: before a dbt change reaches production, continuo builds it, and everything it touches, in a throwaway schema, and refuses the release if anything breaks. 🛡️
+Before a dbt change reaches production, continuo checks it. It builds the change, and every model below it, in a throwaway schema, and refuses the release if anything breaks. Your tables in production are never touched. 🛡️
 
-That promise got harder the day each project got its own warehouse login. This post is about what broke, the four designs we tried, and the release check that ships in continuo VERSION.
+That check got harder the day each team got its own warehouse login. This post is about what went wrong, what we tried, and how the check works in continuo VERSION.
 
-## The release that should have passed
+## A one-line change, rejected
 
-Since continuo gave every dbt project its own warehouse login, a project's login reads only the projects it refers to. `project-py` reads `core`. `core` reads `finance`. `project-py` does not read `finance`, and it should not.
+Picture three teams, each with its own dbt project and its own warehouse login:
 
-Then `project-py` released a change to **one comment**. continuo rejected it:
+- **finance** owns exchange rates.
+- **core** owns transactions, and reads finance's rates.
+- **analytics** owns reports, and reads core's tables. It never reads finance's tables directly, so its login may not read them.
+
+The analytics team changed **one comment** in a model. continuo rejected the release:
 
 ```text
-rel-648f72a-323  rejected  upstream_build_from_prod_failed
 permission denied for table seed_fx_rates_eur
 ```
 
-`seed_fx_rates_eur` is a `finance` seed, two steps above the changed node. No node of the check reads it. The release check was copying the shape of **every** table in the upstream chain, all of it as `project-py`'s login. Postgres and Trino ask for `SELECT` on a table even to copy its empty shape, so the check tripped over a table it never needed.
+That table belongs to finance, two teams away. The analytics change does not read it, and analytics is right not to have access.
 
-A comment-only change, rejected for a permission the project is right not to have. The check was wrong, not the release.
+The cause: to build the throwaway copy of a change, the check copied the shape of **every** table upstream of it, all the way to the sources, and it did all of it with the releasing team's login. Postgres and Trino ask for read access even to copy a table's empty shape. So the check needed rights the team does not have, and should not have.
 
-## Four designs, nine cases, three engines
+The release was fine. The check was wrong.
 
-We did not want to fix one case and break another, so we built a small prototype: a planner that turns a lineage graph and a change into steps, and a harness that runs those steps on **Postgres 18**, **DuckDB over a DuckLake** and **Trino 476 with Iceberg**. Production grants followed the real rule: each project's login owns its tables and reads only what it refers to.
+## Four ways to build the check
 
-Four ways to build the candidate schema:
+We did not want to fix this one case and break another. So we wrote nine small scenarios, each with a known right answer, and ran four ways of building the check on Postgres, DuckDB and Trino.
 
-| Design | Which tables the check builds | How an unchanged table gets there |
-|---|---|---|
-| M1 (what we had) | the whole upstream chain | copied from production |
-| M2 | only the tables a rebuilt node reads | copied from production |
-| M3 | the whole upstream chain | rebuilt from its code |
-| M4 | only the tables a rebuilt node reads | copied from production; **built from its code** when production has no table for it |
+Some of the scenarios:
 
-Each design ran twice: every statement as the releasing project's login, or each table as its **owner's** login. Nine cases, each with a known right answer, among them:
+- The one-comment change above: **must pass**.
+- A model reads a column that production does not have: **must fail**, because the first production run would fail.
+- A model reads a table that is in the project but production has never built (no schedule ran it yet): **must pass**, because the code is right.
+- A seed holds `EURO` in a column declared three characters long: **must fail**.
 
-- **A** the comment-only release above: must pass.
-- **B** core's table lacks a column in production that its code makes, and a release reads it: must **fail**, since the first production run would fail.
-- **C** an upstream that is in the live release but was never built in production: must pass, since its SQL is right.
-- **E** a changed seed with `EURO` in a `varchar(3)` column: must **fail**.
+The four ways:
 
-The result was clear. With the releasing project's login, **every** design gave a wrong verdict as soon as a check crossed into a project the releaser does not read. Only copying catches drift (B). Only rebuilding handles a table production never built (C). And only **M4 with the owner's login** got every case right.
+| Way | What the check builds |
+|---|---|
+| 1. What we had | copies every upstream table, all the way to the sources |
+| 2. | copies only the tables the change reads directly |
+| 3. | rebuilds every upstream table from its code |
+| 4. What we ship | copies only the tables the change reads directly, and builds from its code any of them production does not have |
 
-## The release check now
+Each way ran twice: once with the releasing team's login for everything, once with **each table built by the team that owns it**.
 
-M4, as it runs today:
+What we learned:
 
-1. Build the changed nodes, and every node below them, from their own code.
-2. Copy from production only the tables those nodes read directly: one step up, empty, with production's columns and types.
-3. When production has no table for one of those upstreams, build it from its own code instead, and apply rule 2 to it.
-4. Every copy and every build runs as the login of the project that **owns** the table.
-5. Every project's login may create and read tables in every candidate schema. Those tables are always empty.
+- With the releasing team's login, all four ways got some scenario wrong, as soon as the change crossed into a team it does not read.
+- Only copying from production catches a model that reads a missing column. Rebuilding everything from code hides it.
+- Only building from code handles a table production has never built.
+- Only **way 4, with each table built by its owner's login**, got every scenario right.
 
-Picture three teams. `core` changes `table_c`, which reads `finance`'s `table_a` and `table_b`; `table_b` reads `OTHER`'s `table_xx`:
+## How the check works now
 
-```text
-OTHER          FINANCE                 CORE
-table_xx ──> table_b ──┐
-             table_a ──┴──> table_c (changed)
-```
+When you release a change, continuo:
 
-- Production has `table_a` and `table_b`: finance's login copies both, core's login builds `table_c`. `table_xx` is never touched.
-- Production lacks `table_b`: finance's login builds it from its code, OTHER's login copies `table_xx` for it, then core builds `table_c`.
+1. **Builds your change, and every model below it, from your code.**
+2. **Copies only the tables those models read directly**, as empty tables with production's columns and types. Nothing further upstream is touched.
+3. **Builds a table from its code when production does not have it yet**, and copies that table's own inputs the same way.
+4. **Builds or copies each table with the login of the team that owns it.** Your login never needs another team's rights.
+5. **Shares the throwaway schema between all teams.** Every team's login can create and read tables there, because those tables are always empty: they hold columns and types, never rows.
 
-A check reaches a project's sources only when every table between the change and that source is missing from production.
+Back to the three teams: the analytics change now copies only the core tables it reads, with core's login. finance's tables are never touched, and the release passes. ✅
 
-## Seeds: an empty table, and every value checked
+## Seeds: no rows left behind, every value checked
 
-Rule 5 has a catch. If every login can read every candidate table, a seed loaded in full there is readable by every project for as long as the check runs, including projects that may not read it in production.
+Point 5 has a catch. A seed is data you commit as a CSV file. If the check loaded a changed seed in full, its rows would sit in the shared schema, readable by every team while the check runs, including teams that may not read that seed in production.
 
-So a changed seed's candidate table is now **empty**. The team's own dbt still creates it, so its columns get exactly the types a production load gives them, but a small macro continuo adds makes the load insert no row. Then a separate step, the **seed check**, reads the seed's CSV from a copy continuo deletes when the check ends, and checks every value against its column's type.
+So a changed seed now gets an **empty** table in the check. Your own dbt still creates it, so its columns get exactly the types a production load gives them. continuo only adds a small macro that makes the load insert no row.
 
-That check matters more than it looks: DuckDB ignores `varchar(n)`, and Iceberg has no `varchar(n)` at all, so the engines would happily accept `EURO` in a three-character column. The seed check refuses it on every engine, naming one value and counting the rest:
+Then continuo checks every value of the CSV against its column's type, itself. That matters more than it looks: DuckDB ignores a text column's length, and Iceberg tables have no text length at all, so those warehouses would accept `EURO` in a three-character column without a word. continuo refuses it on every warehouse, and names one value:
 
 ```text
 seed analytics.seed_table_3: a value does not fit its column's type:
 column id, line 4: '3000000000' is out of the range of integer (-2147483648 to 2147483647)
 ```
 
-It also refuses a candidate table that holds rows, whatever put them there: a seed `post-hook` that inserts one, or a project's own `load_csv_rows` macro.
+The check also refuses a seed table that holds rows, whatever put them there, such as a seed hook that inserts one.
 
-One limit, on purpose: continuo copies a seed through its compile, and a copy is at most 64 MiB per seed and 1 GiB per project. A seed past either keeps only its header in the copy. Its release check then confirms its table is empty but checks none of its values, and the compile log names the seed. The compile never fails because a seed is large. A seed that big is past what dbt itself advises for seeds anyway.
+One limit, on purpose: continuo copies each seed to check it, up to 64 MiB per seed and 1 GiB per project. A larger seed still gets its empty table, but its values are not checked, and the compile log says so. dbt itself advises against seeds that large.
 
 ## Faster, too
 
-Copying one step up instead of the whole chain means fewer Jobs. We estimated the gain from dev's real lineage (713 nodes) and Job times (3,229 validation Jobs, median 6.5 s each, mostly a pod starting), for a release changing one node:
+Copying only what a change reads means fewer tables in the check. We estimated the gain from our own install's real lineage and job times, for a release that changes one model:
 
-| Project | Jobs before | Jobs now | Time before | Time now |
+| Project | Tables in the check before | Tables in the check now | Time before | Time now |
 |---|---|---|---|---|
 | core | 17 | 8 | ~39 s | ~26 s |
 | finance | 18 | 10 | ~39 s | ~33 s |
-| project-3 | 14 | 5 | ~46 s | ~26 s |
-| bench, chains of 84 | 83 | 39 | ~9 min | ~4 min |
+| a project with long chains | 83 | 39 | ~9 min | ~4 min |
 
-## Proof on a running install
+## What changes when you release
 
-Every rule above ran on our dev install, against real releases of the demo projects:
-
-| Release | What changed | Result |
+| You release… | Before | Now |
 |---|---|---|
-| `rel-648f72a-323` | project-py: one comment (before) | ❌ rejected: `permission denied for table seed_fx_rates_eur` |
-| `rel-7356a6f-330` | project-py: one comment (after) | ✅ promoted |
-| `rel-3abbcc9-341` | project-1: a row added to `seed_table_3` | ✅ promoted; seed check ok; production load `INSERT 2` |
-| `rel-152db6b-342` | project-1: `3000000000` in an integer seed column, and a model reading a column production lacks | ❌ rejected, naming both |
-| `rel-748c1c4-344` | marketing: `unbuilt_probe`, a model no schedule runs | ✅ promoted; production has no table for it |
-| `rel-0f44106-345` | marketing: a model reading `unbuilt_probe` | ✅ promoted; the check built `unbuilt_probe` from its code (`build_from_sql`) |
+| A one-line change, in a project that reads another team's tables | ❌ rejected: the check needed a table your login may not read | ✅ passes |
+| A model that reads a table production has never built | ❌ rejected: there was nothing to copy | ✅ passes: continuo builds that table from its code, for the check only |
+| A seed value too long for its column | ❌ rejected on Postgres, ✅ slipped through on DuckDB and Iceberg | ❌ rejected on every warehouse, naming the column, the line and the value |
+| A model that reads a column production does not have | ❌ rejected | ❌ still rejected, as it should be |
+
+We ran each of these on our own continuo install, with real releases of our demo projects, on Postgres. On DuckDB and Trino, our automated tests cover the seed checks.
 
 ## What you need to do on upgrade
 
-- **Share the candidate schemas.** Every project's `warehouse` and `warehouse_verify` login must create and read tables in every `_candidate_…` schema. On Postgres that is one group role and an event trigger; on Trino one access rule; on DuckDB nothing. [`WAREHOUSE-LOGINS.md`](https://github.com/carolsimone/continuo/blob/main/deploy/WAREHOUSE-LOGINS.md) has the exact SQL and rules.
-- **Map every project's roles in the worker** (`worker.secretRoles`), not only the releasing project's, since a check now runs each table as its owner.
-- **Run continuo-python-runtime v0.20.0 or later** for validation (`validation.imageTag`); the chart refuses an older tag.
-- **With your own bucket**, give execution-controller's key `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` and `s3:ListBucket` on `seed-checks/`.
-- **A project that defines its own `postgres__load_csv_rows` or `duckdb__load_csv_rows`** can no longer pass a release check that changes a seed: continuo needs that macro for the empty load.
+- **Let every team's login use the throwaway schemas.** Every project's login needs to create and read tables in every schema named `_candidate_…`. On Postgres that is one group role and a trigger, on Trino one access rule, on DuckDB nothing. [`WAREHOUSE-LOGINS.md`](https://github.com/carolsimone/continuo/blob/main/deploy/WAREHOUSE-LOGINS.md) has the exact SQL.
+- **Give the worker every team's login** (`worker.secretRoles`), not only the releasing team's: the check now builds each table with its owner's login.
+- **Use continuo-python-runtime v0.20.0 or later** for validation (`validation.imageTag`). The chart refuses an older version.
+- **If you bring your own bucket**, let continuo's execution-controller read, write and delete under `seed-checks/`.
+- **If a project defines its own `postgres__load_csv_rows` or `duckdb__load_csv_rows` macro**, rename or remove it: continuo needs that macro name for the empty seed load, and otherwise refuses every release that changes a seed.
 
 The [changelog](https://github.com/carolsimone/continuo/blob/main/deploy/continuo/CHANGELOG.md) has every detail.
 
-A release check should fail only when the release is wrong. Now it builds each table as the team that owns it, copies only what it reads, and checks seeds without leaving their rows where other teams can read them. 🚢
+A release check should fail only when the release is wrong. Now it asks for no more rights than your team has, copies only what your change reads, and checks your seeds without leaving their rows where other teams can see them. 🚢
