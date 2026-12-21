@@ -1,8 +1,17 @@
 ---
 import { site } from '../../site.config';
 
+// The cluster's node reads containerd's registry hosts folder, so the guide that
+// puts real projects on it can push their images to a local registry.
 const commands = [
-  'kind create cluster --name continuo',
+  `cat <<'EOF' | kind create cluster --name continuo --config=-
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+containerdConfigPatches:
+- |-
+  [plugins."io.containerd.grpc.v1.cri".registry]
+    config_path = "/etc/containerd/certs.d"
+EOF`,
   `helm install continuo oci://ghcr.io/carolsimone/charts/continuo \\\n  --version ${site.chartVersion} -n continuo --create-namespace`,
 ].join('\n');
 ---
