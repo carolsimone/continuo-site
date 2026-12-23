@@ -109,12 +109,12 @@ We ran each of these on our own continuo install, with real releases of our demo
 
 ## What you need to do on upgrade
 
-- **Let every team's login use the throwaway schemas.** Every project's login needs to create and read tables in every schema named `_candidate_…`. On Postgres that is one group role and a trigger, on Trino one access rule, on DuckDB nothing. [`WAREHOUSE-LOGINS.md`](https://github.com/carolsimone/continuo/blob/main/deploy/WAREHOUSE-LOGINS.md) has the exact SQL.
+- **Let every team's login use the throwaway schemas.** Every project's login needs to create and read tables in every schema named `_candidate_…`. On Postgres that is one group role and a trigger, on Trino one access rule, on DuckDB nothing. [`WAREHOUSE-LOGINS.md`](https://github.com/carolsimone/continuo/blob/v0.26.0/deploy/WAREHOUSE-LOGINS.md) has the exact SQL.
 - **Give the worker every team's login** (`worker.secretRoles`), not only the releasing team's: the check now builds each table with its owner's login.
-- **Use continuo-python-runtime v0.20.0 or later** for validation (`validation.imageTag`). The chart refuses an older version.
-- **If you bring your own bucket**, let continuo's execution-controller read, write and delete under `seed-checks/`.
+- **Use continuo-python-runtime v0.20.0 or later** for validation (`validation.imageTag`). The chart refuses an older version; 0.26.0's default is v0.21.0.
+- **If you bring your own bucket**, let continuo's execution-controller read, write and delete under `tenants/<tenant>/seed-checks/`.
 - **If a project defines its own `postgres__load_csv_rows` or `duckdb__load_csv_rows` macro**, rename or remove it: continuo needs that macro name for the empty seed load, and otherwise refuses every release that changes a seed.
 
-The [changelog](https://github.com/carolsimone/continuo/blob/main/deploy/continuo/CHANGELOG.md) has every detail.
+0.26.0's [upgrade steps](https://github.com/carolsimone/continuo/blob/v0.26.0/deploy/continuo/CHANGELOG.md#0260---2026-12-21) have every detail.
 
 A release check should fail only when the release is wrong. Now it asks for no more rights than your team has, copies only what your change reads, and checks your seeds without leaving their rows where other teams can see them. 🚢
