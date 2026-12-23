@@ -39,7 +39,7 @@ export function websiteSchema(): JsonLd {
   };
 }
 
-/** Continuo as an open-source project. Landing page only. */
+/** continuo as an open-source project. Landing page only. */
 export function softwareSchema(): JsonLd {
   return {
     '@type': 'SoftwareSourceCode',

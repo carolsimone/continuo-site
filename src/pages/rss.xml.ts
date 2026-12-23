@@ -13,7 +13,7 @@ export async function GET(context: APIContext) {
   const posts = (await getCollection('blog', ({ data }) => !data.draft))
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   return rss({
-    title: 'Continuo blog',
+    title: 'continuo blog',
     description: site.description,
     site: context.site!,
     items: posts.map((p) => ({

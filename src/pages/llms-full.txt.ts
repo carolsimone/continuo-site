@@ -12,7 +12,7 @@ export async function GET({ site: url }: APIContext) {
 
   const text = llmsFull(
     [
-      '# Continuo',
+      '# continuo',
       '',
       `> ${site.description}`,
       '',
