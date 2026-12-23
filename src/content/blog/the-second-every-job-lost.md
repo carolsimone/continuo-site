@@ -2,7 +2,7 @@
 title: "The second every Kubernetes Job lost before it started"
 description: "Our Jobs waited one to four seconds before they did any work. The cause was half a second of networking, and a retry of our own that made it longer. Here is how we found it, and how to check your own cluster."
 date: 2026-12-23
-draft: true
+draft: false
 ---
 continuo runs each dbt model in its own Kubernetes Job. That keeps models apart, but it means every model pays for the start of a pod. So we measure that start, and one number in it looked wrong. ⏱️
 
