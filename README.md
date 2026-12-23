@@ -24,7 +24,7 @@ npm run build
 
 ## Docs mirror
 
-`docs.manifest.yaml` lists the continuo files shown under `/docs`. Add a line, rebuild. Source of truth stays in continuo. Continuo CI triggers a rebuild when a listed file changes.
+`docs.manifest.yaml` lists the continuo files shown under `/docs`. Add a line, rebuild. Source of truth stays in continuo. continuo CI triggers a rebuild when a listed file changes.
 
 ## Crawlers and answer engines
 

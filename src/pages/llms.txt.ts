@@ -2,7 +2,7 @@ import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
 import { site } from '../../site.config';
 
-/** Short index for answer engines: what Continuo is, the facts they ask about, and where the full text is. */
+/** Short index for answer engines: what continuo is, the facts they ask about, and where the full text is. */
 export async function GET({ site: url }: APIContext) {
   const base = url!.origin;
   const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
@@ -10,11 +10,11 @@ export async function GET({ site: url }: APIContext) {
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
   const lines = [
-    '# Continuo',
+    '# continuo',
     '',
     `> ${site.description}`,
     '',
-    'Continuo is open source (Apache 2.0). It stitches independent dbt and Python projects into one dependency graph, validates every release in a temporary schema clone, and proposes a fix when a release is rejected. An LLM chat in the UI inspects the platform and, with confirmation, acts on it.',
+    'continuo is open source (Apache 2.0). It stitches independent dbt and Python projects into one dependency graph, validates every release in a temporary schema clone, and proposes a fix when a release is rejected. An LLM chat in the UI inspects the platform and, with confirmation, acts on it.',
     '',
     '## Facts',
     '- Status: beta.',

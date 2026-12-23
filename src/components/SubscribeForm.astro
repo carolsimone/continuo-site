@@ -7,7 +7,7 @@ const action = substackUrl ? `${substackUrl.replace(/\/$/, '')}/subscribe` : '';
 const hint = 'Deep pieces and release guides.';
 ---
 <form class="subscribe" method="get" action={action} target="_blank">
-  <label for="email">Keep up with Continuo</label>
+  <label for="email">Keep up with continuo</label>
   <div class="subscribe__row">
     <input id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required />
     <button class="btn btn--primary" type="submit" disabled={!action}>Subscribe</button>
