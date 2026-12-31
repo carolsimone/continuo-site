@@ -7,6 +7,7 @@ import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import readingTime from 'reading-time';
 import { site } from '../../site.config';
+import { displayDate } from '../lib/dates';
 import { blogPostingSchema, personSchema } from '../lib/schema';
 
 interface Props {
@@ -16,7 +17,6 @@ interface Props {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const minutes = Math.max(1, Math.round(readingTime(post.body ?? '').minutes));
-const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const { date, updated } = post.data;
 const path = `/blog/${post.id}/`;
 const article = { title: post.data.title, description: post.data.description, path, published: date, modified: updated };
@@ -31,7 +31,7 @@ const article = { title: post.data.title, description: post.data.description, pa
   markdownUrl={`/blog/${post.id}.md`}
 >
   <article class="article">
-    <div class="meta">{fmt(date)}{updated && ` · updated ${fmt(updated)}`} · {minutes} min read</div>
+    <div class="meta">{displayDate(date)}{updated && ` · updated ${displayDate(updated)}`} · {minutes} min read</div>
     <h1>{post.data.title}</h1>
     {post.data.video && <VideoSlot id={post.data.video} />}
     <Content />

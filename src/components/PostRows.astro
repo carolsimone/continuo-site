@@ -2,6 +2,7 @@
 import Row from './Row.astro';
 import { getCollection } from 'astro:content';
 import readingTime from 'reading-time';
+import { displayDate } from '../lib/dates';
 
 /** The blog posts, newest first. */
 interface Props {
@@ -12,7 +13,6 @@ const { limit } = Astro.props;
 const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, limit);
-const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const minutes = (body: string | undefined) => Math.max(1, Math.round(readingTime(body ?? '').minutes));
 ---
 {posts.map((p) => (
@@ -20,6 +20,6 @@ const minutes = (body: string | undefined) => Math.max(1, Math.round(readingTime
     href={`/blog/${p.id}/`}
     title={p.data.title}
     summary={p.data.description}
-    meta={[fmt(p.data.date), `${minutes(p.body)} min read`]}
+    meta={[displayDate(p.data.date), `${minutes(p.body)} min read`]}
   />
 ))}

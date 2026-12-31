@@ -33,6 +33,8 @@ Each entry has a `search_title`, which becomes the page's `<title>`, and a `desc
 
 The frontmatter of a post has `title`, `description`, `date`, `draft` and, when they apply, `video` and `updated`. Set `updated` to the day of an edit that changes the content. The page shows it, and search engines get it as `dateModified` and as the page's date in the sitemap.
 
+Every date on a page is the day in UTC, whatever the time zone of the machine that builds the site. `displayDate` in `src/lib/dates.ts` writes it.
+
 ## Crawlers and answer engines
 
 - **Access.** `/robots.txt` allows every crawler, and its `Content-Signal` line allows search, AI answers and training. Cloudflare's "Block AI bots" and managed robots.txt must stay off in the dashboard, or Cloudflare prepends its own rules.
