@@ -1,0 +1,17 @@
+---
+/** One line of a list of pages: a small column on the left, the title and a summary on the right. */
+interface Props {
+  href: string;
+  title: string;
+  summary: string;
+  meta: string[];
+}
+const { href, title, summary, meta } = Astro.props;
+---
+<a class="row" href={href}>
+  <div class="row__meta">{meta.map((m) => <span>{m}</span>)}</div>
+  <div>
+    <p class="row__title">{title}</p>
+    <p class="row__sum">{summary}</p>
+  </div>
+</a>

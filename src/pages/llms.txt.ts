@@ -1,6 +1,7 @@
 import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
 import { site } from '../../site.config';
+import { faq, faqMarkdown } from '../lib/faq';
 
 /** Short index for answer engines: what continuo is, the facts they ask about, and where the full text is. */
 export async function GET({ site: url }: APIContext) {
@@ -23,6 +24,9 @@ export async function GET({ site: url }: APIContext) {
     '- Runs on Kubernetes. Local install on a kind cluster takes about ten minutes.',
     `- Install: helm install continuo oci://ghcr.io/carolsimone/charts/continuo --version ${site.chartVersion} -n continuo --create-namespace`,
     `- Author: ${site.author.name}, Berlin. ${site.linkedinUrl}`,
+    '',
+    '## Questions',
+    ...faqMarkdown(faq, base),
     '',
     '## Full text',
     `- [llms-full.txt](${base}/llms-full.txt): every doc and post inline, one file`,
