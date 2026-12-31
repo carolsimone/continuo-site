@@ -71,6 +71,11 @@
 .cards3 h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink-strong); }
 .cards3 p { margin: 0; font-family: var(--serif); font-size: 15px; line-height: 1.5; color: var(--ink-body); }
 
+.faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+.faq h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink-strong); }
+.faq p { margin: 0; font-family: var(--serif); font-size: 16px; line-height: 1.5; color: var(--ink-body); }
+.faq a { color: var(--primary); }
+
 .status { margin-top: 40px; }
 
 /* Blog */
@@ -134,7 +139,7 @@
   .brand-rule { margin: -16px -16px 14px; }
   .nav { gap: 14px; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 8px; }
-  .cards3, .delivers { grid-template-columns: minmax(0, 1fr); }
+  .cards3, .delivers, .faq { grid-template-columns: minmax(0, 1fr); }
   .flow { grid-template-columns: minmax(0, 1fr); }
   .flow__link { width: 2px; height: 24px; justify-self: center; background: linear-gradient(180deg, #7C3AED, #0284C7); }
   .flow__link::after { right: -4px; top: auto; bottom: -1px; border: 5px solid transparent; border-top: 6px solid #0284C7; border-bottom: 0; }

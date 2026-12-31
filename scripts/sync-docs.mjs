@@ -4,8 +4,8 @@
 import { mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse } from 'yaml';
-import { rewriteLinks, extractTitle, buildDocFrontmatter, extractDescription } from './lib/rewrite-links.mjs';
+import { parseManifest } from './lib/manifest.mjs';
+import { rewriteLinks, extractTitle, buildDocFrontmatter } from './lib/rewrite-links.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'src/content/docs');
@@ -36,7 +36,7 @@ async function latestCommit(repo, ref, filePath) {
 }
 
 async function main() {
-  const manifest = parse(await readFile(path.join(ROOT, 'docs.manifest.yaml'), 'utf8'));
+  const manifest = parseManifest(await readFile(path.join(ROOT, 'docs.manifest.yaml'), 'utf8'));
   const { source_repo: repo, ref, docs } = manifest;
   const routes = new Map(docs.map((d) => [d.path, `/docs/${d.slug}/`]));
   const raw = (p) => `https://raw.githubusercontent.com/${repo}/${ref}/${p}`;
@@ -61,9 +61,10 @@ async function main() {
 
     const frontmatter = buildDocFrontmatter({
       title,
+      searchTitle: doc.search_title,
       tab: doc.title,
       order: i + 1,
-      description: extractDescription(markdown),
+      description: doc.description,
       sourcePath: doc.path,
       sourceSha: sha,
       sourceDate: date,

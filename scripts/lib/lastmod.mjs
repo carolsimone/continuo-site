@@ -10,19 +10,25 @@ export function frontmatter(text) {
   return m ? parse(m[1]) ?? {} : {};
 }
 
-/** Map of site pathname -> ISO date. Blog posts use `date`; docs use `sourceDate`. Drafts are skipped. */
+/**
+ * Map of site pathname -> ISO date. A blog post uses `updated`, or `date` when it has no `updated`; a doc uses
+ * `sourceDate`. The blog index takes the date of its most recently changed post. Drafts are skipped.
+ */
 export async function contentLastmod(contentDir) {
   const out = new Map();
-  const collect = async (sub, field) => {
+  const collect = async (sub, dateOf) => {
     const dir = path.join(contentDir, sub);
     for (const file of await readdir(dir)) {
       if (!file.endsWith('.md')) continue;
       const fm = frontmatter(await readFile(path.join(dir, file), 'utf8'));
-      if (fm.draft || !fm[field]) continue;
-      out.set(`/${sub}/${file.slice(0, -3)}/`, new Date(fm[field]).toISOString());
+      const date = dateOf(fm);
+      if (fm.draft || !date) continue;
+      out.set(`/${sub}/${file.slice(0, -3)}/`, new Date(date).toISOString());
     }
   };
-  await collect('blog', 'date');
-  await collect('docs', 'sourceDate');
+  await collect('blog', (fm) => fm.updated ?? fm.date);
+  const newest = [...out.values()].sort().at(-1);
+  if (newest) out.set('/blog/', newest);
+  await collect('docs', (fm) => fm.sourceDate);
   return out;
 }

@@ -53,7 +53,9 @@ const graph = jsonLd.length > 0 ? JSON.stringify({ '@context': 'https://schema.o
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.author.name} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="continuo blog" href="/rss.xml" />
@@ -82,9 +84,14 @@ const graph = jsonLd.length > 0 ? JSON.stringify({ '@context': 'https://schema.o
         <Brand />
         <Nav />
       </header>
+      {/* Cloudflare replaces every e-mail address in a page with "[email protected]" and a script that shows it.
+          Most AI crawlers run no script, so they would read broken login steps and commands. It leaves the text
+          between these two comments alone. */}
+      <!--email_off-->
       <main class="page-content--readable">
         <slot />
       </main>
+      <!--/email_off-->
       <footer class="footer page-content--readable">
         <a href={site.githubUrl}>GitHub</a>
         <a href="/docs/instantiate-continuo/">Docs</a>

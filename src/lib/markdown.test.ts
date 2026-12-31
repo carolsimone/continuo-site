@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { absolutizeLinks, markdownTwin, llmsFull } from './markdown';
+import { absolutizeLinks, markdownTwin, llmsFull, postMeta } from './markdown';
 
 describe('absolutizeLinks', () => {
   it('prefixes root-relative links and images with the origin', () => {
@@ -10,6 +10,19 @@ describe('absolutizeLinks', () => {
   it('leaves absolute, protocol-relative, and anchor links alone', () => {
     const src = '[a](https://x.io/) [b](#top) [c](//cdn.io/x)';
     expect(absolutizeLinks(src, 'https://s.io')).toBe(src);
+  });
+});
+
+describe('postMeta', () => {
+  const date = new Date('2026-09-05T00:00:00Z');
+
+  it('names the author and the day of publication', () => {
+    expect(postMeta({ date })).toEqual(['Author: Simone Carolini', 'Published: 2026-09-05']);
+  });
+
+  it('adds the day of the last change of a post that has one', () => {
+    expect(postMeta({ date, updated: new Date('2026-11-29T00:00:00Z') }))
+      .toEqual(['Author: Simone Carolini', 'Published: 2026-09-05', 'Updated: 2026-11-29']);
   });
 });
 

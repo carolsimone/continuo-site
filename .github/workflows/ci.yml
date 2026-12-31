@@ -32,6 +32,9 @@ jobs:
 
       - run: npx astro build
 
+      - name: Check the built site
+        run: npm run check-dist
+
       - name: Check internal links and anchors
         uses: lycheeverse/lychee-action@v2
         with:

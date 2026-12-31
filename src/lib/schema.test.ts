@@ -22,6 +22,8 @@ describe('websiteSchema', () => {
   it('names the site and points its publisher at the author', () => {
     const w = websiteSchema();
     expect(w['@type']).toBe('WebSite');
+    expect(w.name).toBe('continuo');
+    expect(w.alternateName).toEqual(['continuo data', 'continuo-data.com']);
     expect(w.url).toBe('https://continuo-data.com/');
     expect(w.publisher).toEqual({ '@id': 'https://continuo-data.com/#author' });
   });

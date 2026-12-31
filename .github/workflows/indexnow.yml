@@ -1,0 +1,24 @@
+name: indexnow
+
+# When a mirrored doc changes, the continuo repository rebuilds the site on Cloudflare Pages without a push here,
+# so ci.yml does not run. This tells IndexNow once a day which pages of the live site changed.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # 48 hours, so a day on which GitHub skips the run loses nothing.
+      - run: npm run indexnow -- --changed-within-hours 48

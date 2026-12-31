@@ -1,20 +1,34 @@
 # Files mirrored from the continuo repo under /docs. Order here is tab order.
-# Source of truth stays in continuo. Add a line, rebuild.
+# Source of truth stays in continuo. Add an entry, rebuild.
+#
+# title         the tab, and the page's heading when the source has none
+# search_title  the <title>: what someone who does not know continuo would search for
+# description   what the page holds, at most 160 characters: search results and llms.txt show it
 source_repo: carolsimone/continuo
 ref: main
 docs:
   - path: docs/instantiate-continuo.md
     slug: instantiate-continuo
     title: Instantiate the platform
+    search_title: Install continuo on your laptop with kind and Helm
+    description: "Run continuo on a local Kubernetes cluster in about ten minutes: the tools you need, one Helm install with bundled datastores, the demo login, and fixes."
   - path: docs/run-projects-in-continuo.md
     slug: run-projects-in-continuo
     title: Run projects
+    search_title: Run several dbt projects and a Python project as one graph
+    description: "Tutorial: release three dbt projects and a Python project, see how continuo finds the dependencies between them, and how it refuses a breaking change."
   - path: deploy/README.md
     slug: deploy
     title: Deploy to K8s
+    search_title: Deploy continuo to Kubernetes with Helm
+    description: "Install the continuo Helm chart with bundled datastores or your own Postgres, Redis, Neo4j and S3, release from GitHub Actions, and size your dbt Jobs."
   - path: deploy/CREDENTIALS.md
     slug: credentials
     title: Credentials
+    search_title: Postgres and Redis logins for a continuo install
+    description: "Every Postgres and Redis login that continuo uses: what each one may do, how to create it, and how to hand its password to the pods."
   - path: docs/roadmap.md
     slug: roadmap
     title: Roadmap
+    search_title: "Roadmap: what continuo plans next"
+    description: "What comes next for continuo: more warehouse engines, fixes for failed production runs, data-quality checks before a release, and streaming beside batch."

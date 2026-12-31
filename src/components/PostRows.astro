@@ -1,0 +1,25 @@
+---
+import Row from './Row.astro';
+import { getCollection } from 'astro:content';
+import readingTime from 'reading-time';
+import { displayDate } from '../lib/dates';
+
+/** The blog posts, newest first. */
+interface Props {
+  /** Show only this many. */
+  limit?: number;
+}
+const { limit } = Astro.props;
+const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, limit);
+const minutes = (body: string | undefined) => Math.max(1, Math.round(readingTime(body ?? '').minutes));
+---
+{posts.map((p) => (
+  <Row
+    href={`/blog/${p.id}/`}
+    title={p.data.title}
+    summary={p.data.description}
+    meta={[displayDate(p.data.date), `${minutes(p.body)} min read`]}
+  />
+))}

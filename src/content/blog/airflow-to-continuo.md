@@ -2,6 +2,7 @@
 title: "Migrating two dbt projects from Airflow to continuo"
 description: "Two dbt teams on separate Airflows, one silent cross-team break, and the step-by-step move to continuo, where that break becomes a rejected release instead of a Monday-morning incident."
 date: 2026-09-05
+updated: 2026-11-29
 draft: false
 ---
 Data changes get deployed without a release process. A dbt change ships the minute it merges, and Airflow will run it on the next schedule whether or not it breaks the team reading your tables downstream. Nothing checks first. Software solved this with staging and validation gates. Data mostly didn't. 🚢
@@ -75,9 +76,9 @@ No alert fired. No release was blocked, because there was no release, just two c
 
 ## Step 1: Install continuo
 
-You need a continuo platform to migrate onto, and the same `helm install` brings it up on a laptop or in production. For this walkthrough, run it on a local cluster: one command installs continuo and its bundled datastores. Follow **[Instantiate the continuo platform](/docs/instantiate-continuo)** (about ten minutes), then come back here.
+You need a continuo platform to migrate onto, and the same `helm install` brings it up on a laptop or in production. For this walkthrough, run it on a local cluster: one command installs continuo and its bundled datastores. Follow **[Instantiate the continuo platform](/docs/instantiate-continuo/)** (about ten minutes), then come back here.
 
-The local install is the quickstart, not a toy — the release flow below is identical in production. There you deploy the same chart to your own cluster, backed by your own Postgres, Redis, Neo4j and object store; the **[deploy guide](/docs/deploy)** covers that bring-your-own-datastores path. Nothing in this migration is local-only.
+The local install is the quickstart, not a toy — the release flow below is identical in production. There you deploy the same chart to your own cluster, backed by your own Postgres, Redis, Neo4j and object store; the **[deploy guide](/docs/deploy/)** covers that bring-your-own-datastores path. Nothing in this migration is local-only.
 
 Remember to port-forward your cluster's ui to localhost if you are building locally and want to have the ui available to you:
 
@@ -127,7 +128,7 @@ Each ends **promoted**, and there's the first win: there is no `03:00` for finan
 | continuo-core | first release: bootstraps an empty production | ✅ promoted |
 | continuo-finance | reads core's `revenue_per_user`; its release check passes across the topology, then it promotes | ✅ promoted |
 
-Then start a manual run of the `daily` schedule from the UI (**Start run** on its card) so the tables are built. (The [platform guide](/docs/instantiate-continuo) covers logging in.) One run, both projects, in one topology: core's nodes and finance's in their own lanes, with the cross-project edges continuo sequenced on.
+Then start a manual run of the `daily` schedule from the UI (**Start run** on its card) so the tables are built. (The [platform guide](/docs/instantiate-continuo/) covers logging in.) One run, both projects, in one topology: core's nodes and finance's in their own lanes, with the cross-project edges continuo sequenced on.
 
 ![continuo's run view: the daily schedule at 13/13 nodes succeeded, core 5/5 and finance 8/8 in separate swim lanes, dependency edges crossing between them](/blog/airflow-to-continuo/continuo-run-swimlanes.png)
 
@@ -156,7 +157,7 @@ A rejected release tells you something broke. continuo can also try to fix it. W
 
 For this break, it edited core's `revenue_per_user` and kept both column names: the new `net_revenue_eur` and `revenue_eur` back as an alias, so finance's `ltv_per_user` reads again without finance changing a line. Its release check passed on a live dbt run, confidence **high**, one click from a PR.
 
-The fix lands in the project that changed, core, because the downstream model in finance *can't* change in this release: its own fix could never ship ahead of the change that broke it. This step needs one credential the rest of the demo doesn't: an LLM key to write the fix. The **[platform guide](/docs/run-projects-in-continuo)** shows where it goes, plus the GitHub App that turns *Create PR* into a real pull request against your repository.
+The fix lands in the project that changed, core, because the downstream model in finance *can't* change in this release: its own fix could never ship ahead of the change that broke it. This step needs one credential the rest of the demo doesn't: an LLM key to write the fix. The **[platform guide](/docs/run-projects-in-continuo/)** shows where it goes, plus the GitHub App that turns *Create PR* into a real pull request against your repository.
 
 ## Why it's better: dependencies, deployment, integration, and Agentic Remediation
 

@@ -11,6 +11,7 @@ beforeAll(async () => {
   await mkdir(path.join(root, 'blog'));
   await mkdir(path.join(root, 'docs'));
   await writeFile(path.join(root, 'blog/a.md'), '---\ntitle: "A"\ndate: 2026-09-03\n---\nbody\n');
+  await writeFile(path.join(root, 'blog/b.md'), '---\ntitle: "B"\ndate: 2026-08-01\nupdated: 2026-09-04\n---\nbody\n');
   await writeFile(path.join(root, 'blog/d.md'), '---\ntitle: "D"\ndate: 2026-09-05\ndraft: true\n---\nbody\n');
   await writeFile(path.join(root, 'docs/x.md'), '---\ntitle: "X"\nsourceDate: "2026-09-01T10:00:00Z"\n---\nbody\n');
   await writeFile(path.join(root, 'docs/.gitkeep'), '');
@@ -35,9 +36,18 @@ describe('contentLastmod', () => {
     expect(m.get('/docs/x/')).toBe('2026-09-01T10:00:00.000Z');
   });
 
+  it('uses the updated date of a post that has one', async () => {
+    const m = await contentLastmod(root);
+    expect(m.get('/blog/b/')).toBe('2026-09-04T00:00:00.000Z');
+  });
+
+  it('dates the blog index by its most recently changed post', async () => {
+    const m = await contentLastmod(root);
+    expect(m.get('/blog/')).toBe('2026-09-04T00:00:00.000Z');
+  });
+
   it('skips drafts and non-markdown files', async () => {
     const m = await contentLastmod(root);
-    expect(m.has('/blog/d/')).toBe(false);
-    expect(m.size).toBe(2);
+    expect([...m.keys()].sort()).toEqual(['/blog/', '/blog/a/', '/blog/b/', '/docs/x/']);
   });
 });

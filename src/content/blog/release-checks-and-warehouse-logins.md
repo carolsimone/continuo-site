@@ -2,6 +2,7 @@
 title: "Release checks that respect each team's warehouse login"
 description: "When every dbt team signs in to the warehouse with its own login, a release check must not need more rights than the team has. Here is what broke when we gave each team its own login, and how continuo's release check works now."
 date: 2026-12-21
+updated: 2026-12-23
 draft: false
 ---
 Before a dbt change reaches production, continuo checks it. It builds the change, and every model below it, in a throwaway schema, and refuses the release if anything breaks. Your tables in production are never touched. 🛡️

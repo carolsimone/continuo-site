@@ -1,7 +1,7 @@
 import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
 import { site } from '../../site.config';
-import { llmsFull } from '../lib/markdown';
+import { llmsFull, postMeta } from '../lib/markdown';
 
 /** Every doc and published post inline. Answer engines fetch this one URL instead of crawling the site. */
 export async function GET({ site: url }: APIContext) {
@@ -36,7 +36,7 @@ export async function GET({ site: url }: APIContext) {
           description: p.data.description,
           url: `${origin}/blog/${p.id}/`,
           body: p.body ?? '',
-          meta: [`Author: ${site.author.name}`, `Published: ${p.data.date.toISOString().slice(0, 10)}`],
+          meta: postMeta(p.data),
         })),
       },
     ],

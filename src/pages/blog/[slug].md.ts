@@ -1,7 +1,6 @@
 import type { APIContext } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { site } from '../../../site.config';
-import { markdownTwin } from '../../lib/markdown';
+import { markdownTwin, postMeta } from '../../lib/markdown';
 
 type Props = { post: CollectionEntry<'blog'> };
 
@@ -19,7 +18,7 @@ export function GET({ props, site: url }: APIContext<Props>) {
       description: post.data.description,
       url: `${origin}/blog/${post.id}/`,
       body: post.body ?? '',
-      meta: [`Author: ${site.author.name}`, `Published: ${post.data.date.toISOString().slice(0, 10)}`],
+      meta: postMeta(post.data),
     },
     origin,
   );

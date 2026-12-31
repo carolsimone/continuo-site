@@ -6,9 +6,10 @@ const docs = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/docs' }),
   schema: z.object({
     title: z.string(),
+    /** The page's <title>: what a person would search for. The page itself shows `title`. */
+    searchTitle: z.string(),
     tab: z.string(),
     order: z.number(),
-    /** First paragraph of the source, plain text, at most 160 characters. May be empty. */
     description: z.string(),
     sourcePath: z.string(),
     sourceSha: z.string(),
@@ -25,6 +26,8 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    /** Day of the last change to the post's content. Set it with every edit that is more than a typo. */
+    updated: z.coerce.date().optional(),
     draft: z.boolean().default(false),
     video: z.string().optional(),
   }),

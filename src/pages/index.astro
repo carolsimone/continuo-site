@@ -5,14 +5,20 @@ import Quickstart from '../components/Quickstart.astro';
 import VideoSlot from '../components/VideoSlot.astro';
 import Flow from '../components/Flow.astro';
 import InfoStrip from '../components/InfoStrip.astro';
+import Row from '../components/Row.astro';
+import PostRows from '../components/PostRows.astro';
+import { getCollection } from 'astro:content';
 import { site } from '../../site.config';
 import { websiteSchema, softwareSchema, personSchema } from '../lib/schema';
+import { faq } from '../lib/faq';
+
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
 ---
 <Base title={site.name} jsonLd={[websiteSchema(), softwareSchema(), personSchema()]}>
   <div class="hero">
     <div class="hero__copy">
       <span class="micro">Open source · Apache 2.0</span>
-      <h1>{site.description}</h1>
+      <h1>{site.tagline}</h1>
       <p class="lead">Independent dbt and Python projects, stitched into one graph — the platform infers it, so you never wire it up. Every release is proven in a schema clone before it becomes production. When one is rejected, a remediation agent opens a pull request with the fix for a human to review. An LLM chat inspects and acts on your projects, runs and schedules in plain language.</p>
       <SubscribeForm />
     </div>
@@ -73,7 +79,33 @@ import { websiteSchema, softwareSchema, personSchema } from '../lib/schema';
     </div>
   </section>
 
+  <section class="section">
+    <div class="section-lead">
+      <span class="micro">Questions</span>
+      <h2>Short answers to the first questions.</h2>
+    </div>
+    <div class="faq">
+      {faq.map(({ question, answer, more }) => (
+        <div>
+          <h3>{question}</h3>
+          <p>{answer}{more && <Fragment>{' '}<a href={more.href}>{more.text}</a></Fragment>}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-lead">
+      <span class="micro">Read next</span>
+      <h2>Guides and latest posts.</h2>
+    </div>
+    <div class="card rows">
+      {docs.map((d) => <Row href={`/docs/${d.id}/`} title={d.data.searchTitle} summary={d.data.description} meta={['Guide']} />)}
+      <PostRows limit={3} />
+    </div>
+  </section>
+
   <InfoStrip variant="info" class="status">
-    <span>Beta. dbt, Python, and CSV nodes, each with a data contract. Postgres and Trino today. Snowflake and BigQuery on the <a href="/docs/roadmap/">roadmap</a>.</span>
+    <span>Beta. dbt, Python, and CSV nodes, each with a data contract. Postgres, Trino and DuckDB today. Snowflake and BigQuery on the <a href="/docs/roadmap/">roadmap</a>.</span>
   </InfoStrip>
 </Base>
