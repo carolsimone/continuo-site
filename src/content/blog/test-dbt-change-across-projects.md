@@ -46,7 +46,7 @@ dbt build --select state:modified+ --defer --state prod-artifacts \
 
 A [versioned model](https://docs.getdbt.com/docs/mesh/govern/model-versions) stops it without the option. It is also the clean way to rename: core publishes version 2 with the new name, and keeps version 1 until finance has moved.
 
-With dbt OSS 2.0.15, the open-source edition of dbt v2, we saw neither a warning nor an error, so test this on your own version before you rely on it.
+Test this on your own version before you rely on it. With dbt OSS 2.0.15, the open-source edition of dbt v2, we saw neither a warning nor an error when the SQL and the contract changed together, with or without a version.
 
 ## The change every contract calls safe
 
