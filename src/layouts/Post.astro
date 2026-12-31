@@ -16,20 +16,22 @@ interface Props {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const minutes = Math.max(1, Math.round(readingTime(post.body ?? '').minutes));
-const date = post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const { date, updated } = post.data;
 const path = `/blog/${post.id}/`;
-const article = { title: post.data.title, description: post.data.description, path, published: post.data.date };
+const article = { title: post.data.title, description: post.data.description, path, published: date, modified: updated };
 ---
 <Base
   title={post.data.title}
   description={post.data.description}
   ogType="article"
-  publishedTime={post.data.date}
+  publishedTime={date}
+  modifiedTime={updated}
   jsonLd={[blogPostingSchema(article), personSchema()]}
   markdownUrl={`/blog/${post.id}.md`}
 >
   <article class="article">
-    <div class="meta">{date} · {minutes} min read</div>
+    <div class="meta">{fmt(date)}{updated && ` · updated ${fmt(updated)}`} · {minutes} min read</div>
     <h1>{post.data.title}</h1>
     {post.data.video && <VideoSlot id={post.data.video} />}
     <Content />

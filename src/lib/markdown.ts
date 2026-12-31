@@ -1,4 +1,5 @@
 // Text formats for crawlers and answer engines: markdown twins of pages and the llms-full.txt bundle.
+import { site } from '../../site.config';
 
 export interface MarkdownPage {
   title: string;
@@ -9,6 +10,14 @@ export interface MarkdownPage {
   body: string;
   /** Extra header lines, e.g. source path or publish date. */
   meta?: string[];
+}
+
+const day = (date: Date) => date.toISOString().slice(0, 10);
+
+/** Header lines of a blog post: its author, when it was published and when it last changed. */
+export function postMeta(post: { date: Date; updated?: Date }): string[] {
+  const lines = [`Author: ${site.author.name}`, `Published: ${day(post.date)}`];
+  return post.updated ? [...lines, `Updated: ${day(post.updated)}`] : lines;
 }
 
 /** Make root-relative links and images absolute so the text survives outside the site. */

@@ -32,6 +32,7 @@ export function websiteSchema(): JsonLd {
     '@type': 'WebSite',
     '@id': `${site.url}/#website`,
     name: site.name,
+    alternateName: site.alternateNames,
     url: `${site.url}/`,
     description: site.description,
     inLanguage: 'en',

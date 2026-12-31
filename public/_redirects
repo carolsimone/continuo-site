@@ -2,3 +2,10 @@
 /docs/                 /docs/instantiate-continuo/  301
 /docs/try-it-locally   /docs/instantiate-continuo/  301
 /docs/try-it-locally/  /docs/instantiate-continuo/  301
+
+# Addresses of removed pages that crawlers still ask for.
+/blog/why-this-blog    /blog/                       301
+/blog/why-this-blog/   /blog/                       301
+
+# Some crawlers ask for this address, although robots.txt names /sitemap-index.xml.
+/sitemap.xml           /sitemap-index.xml           301

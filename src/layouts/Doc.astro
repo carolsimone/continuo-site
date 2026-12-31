@@ -12,14 +12,13 @@ const { doc } = Astro.props;
 const { Content } = await render(doc);
 const tabs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
 const synced = new Date(doc.data.syncedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const description = doc.data.description || `${doc.data.title}. From the continuo documentation.`;
 const modified = new Date(doc.data.sourceDate);
 const path = `/docs/${doc.id}/`;
-const article = { title: doc.data.title, description, path, published: modified };
+const article = { title: doc.data.title, description: doc.data.description, path, published: modified };
 ---
 <Base
-  title={doc.data.title}
-  description={description}
+  title={doc.data.searchTitle}
+  description={doc.data.description}
   ogType="article"
   modifiedTime={modified}
   jsonLd={[techArticleSchema(article), personSchema()]}

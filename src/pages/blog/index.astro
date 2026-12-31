@@ -9,7 +9,10 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 const minutes = (body: string | undefined) => Math.max(1, Math.round(readingTime(body ?? '').minutes));
 const tagline = 'Data pipelines are deployed without a release process. Each piece proves one chapter.';
 ---
-<Base title="Blog" description={tagline}>
+<Base
+  title="Blog: a release process for data"
+  description="How to release dbt and Python data changes safely: moving from Airflow, checking a change against other teams' models, and running dbt on Kubernetes."
+>
   <div class="page-title">
     <h1>Blog</h1>
     <p>{tagline}</p>
