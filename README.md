@@ -31,7 +31,7 @@ Each entry has a `search_title`, which becomes the page's `<title>`, and a `desc
 
 ## Blog posts
 
-The frontmatter of a post has `title`, `description`, `date`, `draft` and, when they apply, `video` and `updated`. Set `updated` to the day of an edit that changes the content. The page shows it, and search engines get it as `dateModified` and as the page's date in the sitemap.
+The frontmatter of a post has `title`, `description`, `date`, `draft` and, when they apply, `video` and `updated`. `video` is the ID of a YouTube video, which must be in HD, because the page shows its 1280x720 picture. Set `updated` to the day of an edit that changes the content. The page shows it, and search engines get it as `dateModified` and as the page's date in the sitemap.
 
 Every date on a page is the day in UTC, whatever the time zone of the machine that builds the site. `displayDate` in `src/lib/dates.ts` writes it.
 

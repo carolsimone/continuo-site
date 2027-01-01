@@ -1,13 +1,14 @@
 ---
 interface Props {
+  /** ID of a YouTube video in HD: YouTube has the 1280x720 picture shown here only for those. */
   id?: string;
 }
 const { id } = Astro.props;
 ---
 {id ? (
   <div class="video__slot" data-video={id}>
-    <button class="video__play" type="button" aria-label="Play the two-minute walkthrough">
-      <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" width="480" height="360" loading="lazy" />
+    <button class="video__play" type="button" aria-label="Play the walkthrough">
+      <img src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`} alt="" width="1280" height="720" loading="lazy" />
       <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
     </button>
   </div>
@@ -15,7 +16,7 @@ const { id } = Astro.props;
   <div class="video__slot video__slot--empty">
     <div>
       <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>
-      <p>Two-minute walkthrough. Coming soon.</p>
+      <p>Walkthrough coming soon.</p>
     </div>
   </div>
 )}
