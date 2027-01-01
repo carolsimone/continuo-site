@@ -17,8 +17,8 @@ export const site = {
   substackUrl: 'https://continuodata.substack.com',
   /** Show the Blog + RSS links in the nav and footer. Flip to true when the Airflow post ships. */
   showBlog: true,
-  /** YouTube video ID of the two-minute walkthrough. Empty renders the placeholder. */
-  youtubeId: 'OlYvNGzs5L8',
+  /** YouTube video ID of the walkthrough. It must be an HD video: see VideoSlot. Empty renders the placeholder. */
+  youtubeId: 'FldflwsnE4c',
   /** Helm chart version shown in the quickstart. Bump with each chart release. */
   chartVersion: '0.28.0',
   /** Cloudflare Web Analytics token. Public by design. Set in Task 11. */
